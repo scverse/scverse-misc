@@ -50,7 +50,7 @@ If you found a bug, please use the [issue tracker][].
 [issue tracker]: https://github.com/scverse/scverse-misc/issues
 [tests]: https://github.com/scverse/scverse-misc/actions/workflows/test.yaml
 [codecov]: https://codecov.io/gh/scverse/scverse-misc
-[documentation]: https://scverse-misc.readthedocs.io
-[changelog]: https://scverse-misc.readthedocs.io/page/changelog.html
-[api documentation]: https://scverse-misc.readthedocs.io/page/api.html
+[documentation]: https://misc.scverse.org
+[changelog]: https://misc.scverse.org/page/changelog.html
+[api documentation]: https://misc.scverse.org/page/api.html
 [pypi]: https://pypi.org/project/scverse-misc
