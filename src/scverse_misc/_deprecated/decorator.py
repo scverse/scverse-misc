@@ -43,8 +43,16 @@ class deprecated(_deprecated):
 
     message: Deprecation
 
-    def __init__(self, msg: Deprecation, *, category: type[Warning] = FutureWarning, stacklevel: int = 1) -> None:
-        super().__init__(cast("LiteralString", msg), category=category, stacklevel=stacklevel)
+    def __init__(
+        self,
+        msg: Deprecation | LiteralString,  # type checkers see `Deprecation(…)` as `LiteralString`
+        *,
+        category: type[Warning] = FutureWarning,
+        stacklevel: int = 1,
+    ) -> None:
+        from . import _check_deprecation
+
+        super().__init__(cast("LiteralString", _check_deprecation(msg)), category=category, stacklevel=stacklevel)
 
     def __call__[F](self, func: F) -> F:
         from . import Deprecation
@@ -57,7 +65,7 @@ class deprecated(_deprecated):
             warnmsg += f". {self.message}" if self.message.count("\n") == 0 else f":\n{indent(self.message, 4 * ' ')}"
         else:
             warnmsg += "."
-        newmsg = Deprecation(self.message.version_deprecated, warnmsg)
+        newmsg = cast("Deprecation", Deprecation(self.message.version_deprecated, warnmsg))
         newmsg._docmsg = str(self.message)
         self.message = newmsg
         return super().__call__(func)

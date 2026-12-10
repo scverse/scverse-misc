@@ -3,7 +3,7 @@ import sys
 from collections.abc import Generator
 from contextlib import AbstractContextManager, contextmanager
 from types import FunctionType
-from typing import Final, Literal, LiteralString, Self
+from typing import Final, Literal, Self
 
 import dotenv
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
@@ -143,7 +143,7 @@ class Settings(BaseSettings):
             for argname, argval in reversed(oldsettings.items()):
                 setattr(self, argname, argval)
 
-    def reset(self, *names: LiteralString) -> AbstractContextManager[frozenset[LiteralString]]:
+    def reset(self, *names: str) -> AbstractContextManager[frozenset[str]]:
         """Reset passed settings to their default values.
 
         Can be used as a context manager to make the resets temporary.
