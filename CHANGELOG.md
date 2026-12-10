@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+## [0.1.10]
+
 ### Fixed
 
 - `@deprecated(Deprecation(...))` type checks with pyrefly and ty:
@@ -170,7 +172,8 @@ and this project adheres to [Semantic Versioning][].
 
 - Initial release
 
-[Unreleased]: https://github.com/scverse/scverse-misc/compare/v0.1.9...main
+[Unreleased]: https://github.com/scverse/scverse-misc/compare/v0.1.10...main
+[0.1.10]: https://github.com/scverse/scverse-misc/releases/tag/v0.1.10
 [0.1.9]: https://github.com/scverse/scverse-misc/releases/tag/v0.1.9
 [0.1.8]: https://github.com/scverse/scverse-misc/releases/tag/v0.1.8
 [0.1.7]: https://github.com/scverse/scverse-misc/releases/tag/v0.1.7
