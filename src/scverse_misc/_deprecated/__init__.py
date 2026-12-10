@@ -35,18 +35,32 @@ class Deprecation(str):
     version_deprecated: LiteralString
     _docmsg: str | None = None
 
-    def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> Deprecation:
-        if not msg:
-            msg = ""  # be lenient here, people don’t want to see “None” or “False” here
-        obj = super().__new__(cls, msg)
-        obj.version_deprecated = version_deprecated
-        return obj
+    if TYPE_CHECKING:
+        # `warnings.deprecated` (which `deprecated` is to type checkers) only accepts a `LiteralString`
+
+        def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> LiteralString: ...  # type: ignore[misc]
+    else:
+
+        def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> Deprecation:
+            if not msg:
+                msg = ""  # be lenient here, people don’t want to see “None” or “False” here
+            obj = super().__new__(cls, msg)
+            obj.version_deprecated = version_deprecated
+            return obj
+
+
+def _check_deprecation(msg: Deprecation | LiteralString) -> Deprecation:
+    """Reject plain strings, which type checkers can’t tell apart from `Deprecation(…)`."""
+    if not isinstance(msg, Deprecation):
+        msg = f"Expected a `Deprecation`, got {type(msg).__name__}: {msg!r}"
+        raise TypeError(msg)
+    return msg
 
 
 class CallableWithDeprecatedArg[**P, R](Protocol):
     __scverse_misc_deprecated_arg__: list[deprecated_arg]
 
-    def __call__(*args: P.args, **kwargs: P.kwargs) -> R: ...
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R: ...
 
 
 class deprecated_arg:
@@ -76,13 +90,13 @@ class deprecated_arg:
     def __init__(
         self,
         arg: LiteralString,
-        msg: Deprecation,
+        msg: Deprecation | LiteralString,  # type checkers see `Deprecation(…)` as `LiteralString`
         *,
         category: type[Warning] = FutureWarning,
         stacklevel: int | None = None,
     ) -> None:
         self.arg = arg
-        self.msg = msg
+        self.msg = _check_deprecation(msg)
         self.category = category
         self.stacklevel = stacklevel
         self.skip_file_prefixes = caller_skip_prefixes(stacklevel=2)
@@ -144,8 +158,13 @@ class future_abstractmethod:
 
     func: object
 
-    def __init__(self, msg: Deprecation, *, category: type[Warning] = FutureWarning) -> None:
-        self.msg = msg
+    def __init__(
+        self,
+        msg: Deprecation | LiteralString,  # type checkers see `Deprecation(…)` as `LiteralString`
+        *,
+        category: type[Warning] = FutureWarning,
+    ) -> None:
+        self.msg = _check_deprecation(msg)
         self.category = category
 
     def __call__[F](self, func: F) -> F:

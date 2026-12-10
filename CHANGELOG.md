@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+### Fixed
+
+- `@deprecated(Deprecation(...))` type checks with pyrefly and ty:
+  type checkers now see `Deprecation(...)` as the `LiteralString` that `warnings.deprecated` requires. (#121)
+- Functions decorated with `deprecated_arg` can be called without type errors in pyrefly and ty. (#121)
+- `Settings.reset` accepts any `str`, e.g. `settings.reset(*settings.model_fields_set)`. (#121)
+
 ## [0.1.9]
 
 ### Added
