@@ -32,7 +32,7 @@ except ImportError:
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
     from sphinx.ext.autodoc import Options as AutodocOptions
-    from sphinx.ext.autodoc import _AutodocObjType  # type: ignore[attr-defined]
+    from sphinx.ext.autodoc import _AutodocObjType
     from sphinx.util.typing import ExtensionMetadata
 
 

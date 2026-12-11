@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, LiteralString, cast
 
 import pytest
 
@@ -43,5 +43,5 @@ def func(docstring: str | None) -> Callable[..., int]:
 
 
 @pytest.fixture
-def deprecated_func(msg: str | None, func: Callable[..., int]) -> Callable[..., int]:
+def deprecated_func(msg: LiteralString | None, func: Callable[..., int]) -> Callable[..., int]:
     return deprecated(Deprecation("foo", msg or ""))(func)

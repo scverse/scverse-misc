@@ -40,7 +40,7 @@ def test_arg_alias(stringify: bool) -> None:
     assert func(42, 0, axis_union=0) == (0, 0)
 
     with pytest.raises(ValueError, match="must be one of "):
-        func(42, "obs", axis_union="vars")  # type: ignore[arg-type]
+        func(42, "obs", axis_union="vars")  # ty: ignore[invalid-argument-type]  # intentionally invalid
 
 
 class Klass:

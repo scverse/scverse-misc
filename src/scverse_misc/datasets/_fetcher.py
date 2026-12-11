@@ -78,7 +78,7 @@ def available_loaders() -> list[str]:
 
 def fetch[T](
     entry: DatasetEntry, cache_dir: str | Path, *, base_url: str | None = None, retries: int = 3, **kwargs: object
-) -> T:  # type: ignore[type-var]
+) -> T:
     """Download (if needed) and load ``entry``, dispatching to the loader registered for ``entry.type``.
 
     Files are cached under ``cache_dir / entry.type``.

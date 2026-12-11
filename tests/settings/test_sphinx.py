@@ -40,7 +40,7 @@ class DummySettings(Settings):
 
 def test_body(app: Sphinx, parser: type[GoogleDocstring | NumpyDocstring]) -> None:
     settings = DummySettings()
-    lines = (inspect.getdoc(settings) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(settings) or "")
     _process_docstring(app, "data", "tests.settings", settings, AutodocOptions(), lines)
     lines = parser(lines).lines()
 
@@ -56,7 +56,9 @@ def test_body(app: Sphinx, parser: type[GoogleDocstring | NumpyDocstring]) -> No
             line = line.strip()
             if line.startswith(":type:"):
                 assert current_field.annotation is not None
-                assert line.endswith(current_field.annotation.__name__)
+                assert hasattr(current_field.annotation, "__name__")
+                assert isinstance(name := current_field.annotation.__name__, str)
+                assert line.endswith(name)
             elif line.startswith(":value:"):
                 assert line.endswith(repr(current_field.default))
             elif len(line) > 0 and current_field.description is not None:
@@ -67,7 +69,7 @@ def test_body(app: Sphinx, parser: type[GoogleDocstring | NumpyDocstring]) -> No
 
 def test_override(subtests: pytest.Subtests, app: Sphinx, parser: type[GoogleDocstring | NumpyDocstring]) -> None:
     settings = DummySettings()
-    lines = (inspect.getdoc(settings.override) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(settings.override) or "")
     _process_docstring(app, "method", "tests.settings.override", settings.override, AutodocOptions(), lines)
     lines = parser(lines).lines()
 
@@ -83,6 +85,7 @@ def test_override(subtests: pytest.Subtests, app: Sphinx, parser: type[GoogleDoc
         elif current_field is not None and len(line) > 0:
             assert current_field.annotation is not None
             with subtests.test(current_field_name, what="type"):
+                assert hasattr(current_field.annotation, "__name__")
                 assert line == f":type {current_field_name}: {current_field.annotation.__name__}"
 
     assert not list(field_iter)
@@ -99,7 +102,7 @@ def test_override_add_types(
         app.setup_extension("sphinx.ext.autodoc")
         app.config.autodoc_typehints = "description"
     settings = DummySettings()
-    lines = (inspect.getdoc(settings.override) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(settings.override) or "")
     _process_docstring(app, "method", "tests.settings.override", settings.override, AutodocOptions(), lines)
     lines = parser(lines).lines()
 
@@ -134,7 +137,7 @@ def test_annotation_format(
 
     settings = S()
 
-    lines = (inspect.getdoc(settings) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(settings) or "")
     _process_docstring(app, "data", "tests.settings", settings, AutodocOptions(), lines)
     lines = parser(lines).lines()
     lines = lines[lines.index(f".. attribute:: settings.{attr}") + 1 :]
@@ -173,7 +176,7 @@ def test_deprecation(
 
     settings = S()
 
-    lines = (inspect.getdoc(settings) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(settings) or "")
     _process_docstring(app, "data", "tests.settings", settings, AutodocOptions(), lines)
     lines = parser(lines).lines()
     lines = lines[lines.index(".. attribute:: settings.field_deprecated") + 4 :]

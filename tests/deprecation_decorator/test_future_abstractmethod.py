@@ -52,7 +52,7 @@ def test_abc_behavior() -> None:
         def bar(self) -> None: ...
 
     with pytest.raises(TypeError, match=r"abstract method.*bar"):
-        Intermediate()  # type: ignore[abstract]
+        Intermediate()  # ty: ignore[abstract-class-instantiation]  # intentionally invalid
 
     with pytest.warns(FutureWarning, match=r"Concrete doesn’t implement Base\.foo"):
 

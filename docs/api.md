@@ -83,6 +83,7 @@ Types used by the former:
 
    get_logger
    TimedLogger
+   TimedLogRecord
 ```
 
 Configuration:

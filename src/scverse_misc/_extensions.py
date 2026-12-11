@@ -86,7 +86,7 @@ def _check_namespace_signature(ns_class: type, cls: type, canonical_instance_nam
         TypeError: If both the name and type annotation of the second parameter are incorrect.
 
     """
-    sig = inspect.signature(ns_class.__init__)  # type: ignore[misc]  # https://github.com/python/mypy/issues/21236
+    sig = inspect.signature(ns_class.__init__)
     params = sig.parameters
 
     # Ensure there are at least two parameters (self and mdata)
@@ -104,7 +104,7 @@ def _check_namespace_signature(ns_class: type, cls: type, canonical_instance_nam
 
     # Resolve the annotation using get_type_hints to handle forward references and aliases.
     try:
-        type_hints = get_type_hints(ns_class.__init__)  # type: ignore[misc]  # https://github.com/python/mypy/issues/21236
+        type_hints = get_type_hints(ns_class.__init__)
         resolved_type = type_hints.get(param.name, param.annotation)
     except NameError as e:
         msg = f"Namespace initializer's second parameter must be named {canonical_instance_name!r}, got {param.name!r}."

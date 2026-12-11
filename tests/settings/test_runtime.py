@@ -48,7 +48,7 @@ def test_defaults_override() -> None:
 
     settings = WarnSettings()
     with pytest.raises(ValidationError):
-        settings.field_bool = 2  # type: ignore[assignment]
+        settings.field_bool = 2  # ty: ignore[invalid-assignment]  # intentionally invalid
 
 
 @pytest.mark.parametrize("v", [2, 4])
@@ -77,7 +77,7 @@ TESTS_DOES_NOT_EXIST=42
 def test_validate_assignment() -> None:
     settings = DummySettings()
     with pytest.raises(ValidationError):
-        settings.field_bool = 2  # type: ignore[assignment]
+        settings.field_bool = 2  # ty: ignore[invalid-assignment]  # intentionally invalid
     with pytest.raises(ValidationError):
         settings.field_int_range = -1
 

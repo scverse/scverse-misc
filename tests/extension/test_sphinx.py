@@ -23,7 +23,7 @@ reg_ns = make_register_namespace_decorator(DummyClass, "dummy")
 
 
 def test_sphinx(app: Sphinx, parser: type[GoogleDocstring | NumpyDocstring]) -> None:
-    lines = (inspect.getdoc(DummyClass) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(DummyClass) or "")
     _process_docstring(app, "decorator", "tests.reg_ns", reg_ns, AutodocOptions(), lines)
     lines = parser(lines).lines()
 

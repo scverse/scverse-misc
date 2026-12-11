@@ -13,21 +13,32 @@ which supports scanpy-style ``time=`` and ``deep=`` arguments
     log.info("finished", time=t)  # -> "finished (0:00:03)"
     log.info("done", deep="42 cells dropped")  # -> "done: 42 cells dropped"
 
-The elapsed time and details are stored as ``time_passed`` and ``deep`` attributes on the log record,
-so custom handlers (e.g. for structured logging) receive them unformatted.
+The elapsed time and details are stored as ``time_passed`` and ``deep`` attributes on the log record
+(see :class:`TimedLogRecord`), so custom handlers (e.g. for structured logging) receive them unformatted.
 """
 
 from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Literal, Self, TypedDict, Unpack, cast, overload, override
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    Protocol,
+    Self,
+    TypedDict,
+    Unpack,
+    cast,
+    overload,
+    override,
+    runtime_checkable,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from logging import _ExcInfoType
 
-__all__ = ["LogConfig", "TimedLogger", "config", "get_logger"]
+__all__ = ["LogConfig", "TimedLogRecord", "TimedLogger", "config", "get_logger"]
 
 _ROOT = "scverse"
 HINT = (logging.INFO + logging.DEBUG) // 2  # 15; used by the timed logger
@@ -42,6 +53,8 @@ class _Formatter(logging.Formatter):
     Formatting happens here only, so records keep their raw values.
     """
 
+    _fmt: str  # ty: ignore[incompatible-mutable-override]  # we always set a string
+
     def __init__(self, fmt: str, extra: Mapping[str, str]) -> None:
         super().__init__(fmt, style="{")
         self.extra = extra
@@ -50,7 +63,7 @@ class _Formatter(logging.Formatter):
     def formatMessage(self, record: logging.LogRecord) -> str:
         values = vars(record)
         extra = "".join(frag.format_map(values) for attr, frag in self.extra.items() if values.get(attr) is not None)
-        return self._fmt.format_map({**values, "extra": extra})  # type: ignore[union-attr]
+        return self._fmt.format_map({**values, "extra": extra})
 
 
 _FORMAT = "{message}{extra}"  # rich renders the level itself; plain prefixes it
@@ -183,7 +196,7 @@ if _HAVE_PYDANTIC:
 
 else:
 
-    class LogConfig(_FilterAccess):  # type: ignore[no-redef]
+    class LogConfig(_FilterAccess):
         """Central logging configuration; the singleton instance is :data:`config`.
 
         Reduced tier, used when ``pydantic`` is absent. Logging works fully
@@ -226,10 +239,23 @@ class _LogKwargs(TypedDict, total=False):
     extra: Mapping[str, object] | None
 
 
+@runtime_checkable
+class TimedLogRecord(Protocol):
+    """Attributes a :class:`TimedLogger` sets on each :class:`~logging.LogRecord` it emits.
+
+    Narrow a record in a custom handler or filter with ``isinstance(record, TimedLogRecord)``.
+    """
+
+    time_passed: timedelta | None
+    """Time since the ``time=`` argument, or ``None`` if none was given."""
+    deep: object | None
+    """The ``deep=`` argument if verbosity was high enough to show it, otherwise ``None``."""
+
+
 class TimedLogger(logging.LoggerAdapter[logging.Logger]):
     """Opt-in scanpy-style adapter: ``time=``/``deep=`` keywords + a ``datetime`` return.
 
-    Sets ``time_passed``/``deep`` on the record (rendered by the shared formatter)
+    Sets ``time_passed``/``deep`` on the record (see :class:`TimedLogRecord`) (rendered by the shared formatter)
     and returns the current time so callers can thread it.
     """
 
@@ -245,25 +271,24 @@ class TimedLogger(logging.LoggerAdapter[logging.Logger]):
         now = datetime.now()
         if self.logger.isEnabledFor(level):
             extra = dict(kwargs.get("extra") or {})
-            if time is not None:
-                # thread the returned value (both naive); strip sub-second noise
-                extra["time_passed"] = timedelta(seconds=int((now - time).total_seconds()))
-            if deep is not None and self.logger.getEffectiveLevel() < level:
-                extra["deep"] = deep
+            # always set both, so records match `TimedLogRecord`
+            # thread the returned value (both naive); strip sub-second noise
+            extra["time_passed"] = None if time is None else timedelta(seconds=int((now - time).total_seconds()))
+            extra["deep"] = deep if self.logger.getEffectiveLevel() < level else None
             kwargs["extra"] = extra
             # +2: skip _emit + the level method so the call-site is the caller
             kwargs["stacklevel"] = kwargs.get("stacklevel", 1) + 2
             self.logger.log(level, msg, *args, **kwargs)
         return now
 
-    def debug(  # type: ignore[override]  # returns a datetime instead of None
+    def debug(
         self,
         msg: object,
         *args: object,
         time: datetime | None = None,
         deep: object = None,
         **kwargs: Unpack[_LogKwargs],
-    ) -> datetime:
+    ) -> datetime:  # ty: ignore[incompatible-method-override]  # returns a datetime instead of None
         """Log at DEBUG; return the current time (see :class:`TimedLogger`)."""
         return self._emit(logging.DEBUG, msg, *args, time=time, deep=deep, **kwargs)
 
@@ -278,47 +303,47 @@ class TimedLogger(logging.LoggerAdapter[logging.Logger]):
         """Log at HINT; return the current time (see :class:`TimedLogger`)."""
         return self._emit(HINT, msg, *args, time=time, deep=deep, **kwargs)
 
-    def info(  # type: ignore[override]  # returns a datetime instead of None
+    def info(
         self,
         msg: object,
         *args: object,
         time: datetime | None = None,
         deep: object = None,
         **kwargs: Unpack[_LogKwargs],
-    ) -> datetime:
+    ) -> datetime:  # ty: ignore[incompatible-method-override]  # returns a datetime instead of None
         """Log at INFO; return the current time (see :class:`TimedLogger`)."""
         return self._emit(logging.INFO, msg, *args, time=time, deep=deep, **kwargs)
 
-    def warning(  # type: ignore[override]  # returns a datetime instead of None
+    def warning(
         self,
         msg: object,
         *args: object,
         time: datetime | None = None,
         deep: object = None,
         **kwargs: Unpack[_LogKwargs],
-    ) -> datetime:
+    ) -> datetime:  # ty: ignore[incompatible-method-override]  # returns a datetime instead of None
         """Log at WARNING; return the current time (see :class:`TimedLogger`)."""
         return self._emit(logging.WARNING, msg, *args, time=time, deep=deep, **kwargs)
 
-    def error(  # type: ignore[override]  # returns a datetime instead of None
+    def error(
         self,
         msg: object,
         *args: object,
         time: datetime | None = None,
         deep: object = None,
         **kwargs: Unpack[_LogKwargs],
-    ) -> datetime:
+    ) -> datetime:  # ty: ignore[incompatible-method-override]  # returns a datetime instead of None
         """Log at ERROR; return the current time (see :class:`TimedLogger`)."""
         return self._emit(logging.ERROR, msg, *args, time=time, deep=deep, **kwargs)
 
-    def critical(  # type: ignore[override]  # returns a datetime instead of None
+    def critical(
         self,
         msg: object,
         *args: object,
         time: datetime | None = None,
         deep: object = None,
         **kwargs: Unpack[_LogKwargs],
-    ) -> datetime:
+    ) -> datetime:  # ty: ignore[incompatible-method-override]  # returns a datetime instead of None
         """Log at CRITICAL; return the current time (see :class:`TimedLogger`)."""
         return self._emit(logging.CRITICAL, msg, *args, time=time, deep=deep, **kwargs)
 
