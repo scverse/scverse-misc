@@ -117,16 +117,15 @@ class Settings(BaseSettings):
         super().__init_subclass__()
 
     @classmethod
-    def __pydantic_init_subclass__(  # type: ignore[override]
+    def __pydantic_init_subclass__(
         subcls: type[Self],
         *,
         exported_object_name: str | None = None,
         docstring_style: Literal["google", "numpy", "scverse"] | None = None,
+        **_kwargs: object,
     ) -> None:
-        subcls.override = _copy_override(  # type: ignore[method-assign,type-var]
-            subcls, subcls.override
-        )
-        subcls.reset = _copy_reset(subcls, subcls.reset)  # type: ignore[method-assign,type-var]
+        subcls.override = _copy_override(subcls, subcls.override)
+        subcls.reset = _copy_reset(subcls, subcls.reset)
 
     @contextmanager
     def override(self, **overrides: object) -> Generator[None]:
@@ -211,8 +210,8 @@ def _copy_override[F: FunctionType](cls: type[Settings], func: F) -> F:
 def _copy_reset[F: FunctionType](cls: type[Settings], func: F) -> F:
     from ._utils import Overrides
 
-    names_t = Literal[tuple(cls.model_fields.keys())]  # type: ignore[valid-type]
-    return_annotation = AbstractContextManager[frozenset[names_t]]  # type: ignore[valid-type]
+    names_t = Literal[tuple(cls.model_fields.keys())]  # ty: ignore[invalid-type-form]
+    return_annotation = AbstractContextManager[frozenset[names_t]]
     signature = inspect.signature(func)
     signature = signature.replace(
         parameters=[p.replace(annotation=names_t) if p.name == "names" else p for p in signature.parameters.values()],

@@ -6,7 +6,14 @@ import inspect
 import sys
 
 import pytest
-from depkg import DepABC, DepClass, dep_arg_explicit_stacklevel, dep_arg_func, dep_dispatch, dep_func
+from depkg import (
+    DepABC,  # ty: ignore[deprecated]  # intentional
+    DepClass,  # ty: ignore[deprecated]  # intentional
+    dep_arg_explicit_stacklevel,
+    dep_arg_func,
+    dep_dispatch,
+    dep_func,  # ty: ignore[deprecated]  # intentional
+)
 
 
 # Calls go directly in the test body: a `lambda` in a fixture or `parametrize` would be
@@ -15,7 +22,7 @@ from depkg import DepABC, DepClass, dep_arg_explicit_stacklevel, dep_arg_func, d
 def test_deprecated_blames_caller() -> None:
     with pytest.warns(FutureWarning, match="is deprecated") as record:
         expected = sys._getframe().f_lineno + 1
-        dep_func()
+        dep_func()  # ty: ignore[deprecated]  # intentional
     assert (record[0].filename, record[0].lineno) == (__file__, expected)
 
 
@@ -42,21 +49,21 @@ def test_explicit_stacklevel_still_honored() -> None:
 
 def test_deprecated_class_stays_a_class() -> None:
     with pytest.warns(FutureWarning, match="The class DepClass is deprecated"):
-        obj = DepClass(1)
-    assert isinstance(obj, DepClass) and obj.x == 1
+        obj = DepClass(1)  # ty: ignore[deprecated]  # intentional
+    assert isinstance(obj, DepClass) and obj.x == 1  # ty: ignore[deprecated]  # intentional
 
 
 def test_deprecated_class_instantiation_blames_caller() -> None:
     with pytest.warns(FutureWarning) as record:
         expected = sys._getframe().f_lineno + 1
-        DepClass(1)
+        DepClass(1)  # ty: ignore[deprecated]  # intentional
     assert (record[0].filename, record[0].lineno) == (__file__, expected)
 
 
 def test_deprecated_class_subclassing_blames_caller() -> None:
     with pytest.warns(FutureWarning) as record:
 
-        class Sub(DepClass): ...
+        class Sub(DepClass): ...  # ty: ignore[deprecated]  # intentional
 
     expected = inspect.getsourcelines(Sub)[1]
     assert (record[0].filename, record[0].lineno) == (__file__, expected)
@@ -66,7 +73,7 @@ def test_deprecated_class_subclassing_blames_caller() -> None:
 def test_deprecated_class_with_metaclass_subclassing_blames_caller() -> None:
     with pytest.warns(FutureWarning) as record:
 
-        class Sub(DepABC): ...
+        class Sub(DepABC): ...  # ty: ignore[deprecated]  # intentional
 
     expected = inspect.getsourcelines(Sub)[1]
     assert (record[0].filename, record[0].lineno) == (__file__, expected)

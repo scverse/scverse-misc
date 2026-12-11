@@ -41,7 +41,7 @@ class deprecated(_deprecated):
        :ref:`example-deprecating-a-function`, :ref:`example-settings-class`
     """
 
-    message: Deprecation
+    message: Deprecation  # ty: ignore[incompatible-attribute-override]
 
     def __init__(
         self,
@@ -65,7 +65,7 @@ class deprecated(_deprecated):
             warnmsg += f". {self.message}" if self.message.count("\n") == 0 else f":\n{indent(self.message, 4 * ' ')}"
         else:
             warnmsg += "."
-        newmsg = cast("Deprecation", Deprecation(self.message.version_deprecated, warnmsg))
+        newmsg = cast("Deprecation", Deprecation(self.message.version_deprecated, warnmsg))  # ty: ignore[invalid-argument-type]  # wants LiteralString for type checkers
         newmsg._docmsg = str(self.message)
         self.message = newmsg
         return super().__call__(func)

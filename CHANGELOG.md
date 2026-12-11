@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+### Added
+
+- `scverse_misc.logging.TimedLogRecord` protocol to narrow log records from a `TimedLogger` in custom handlers.
+  Such records now always have `time_passed` and `deep` attributes (`None` if unset).
+
 ## [0.1.10]
 
 ### Fixed
