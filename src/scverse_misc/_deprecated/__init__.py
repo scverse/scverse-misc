@@ -38,7 +38,7 @@ class Deprecation(str):
     if TYPE_CHECKING:
         # `warnings.deprecated` (which `deprecated` is to type checkers) only accepts a `LiteralString`
 
-        def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> LiteralString: ...  # type: ignore[misc]
+        def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> LiteralString: ...
     else:
 
         def __new__(cls, version_deprecated: LiteralString, msg: LiteralString = "") -> Deprecation:
@@ -52,8 +52,8 @@ class Deprecation(str):
 def _check_deprecation(msg: Deprecation | LiteralString) -> Deprecation:
     """Reject plain strings, which type checkers can’t tell apart from `Deprecation(…)`."""
     if not isinstance(msg, Deprecation):
-        msg = f"Expected a `Deprecation`, got {type(msg).__name__}: {msg!r}"
-        raise TypeError(msg)
+        m = f"Expected a `Deprecation`, got {type(msg).__name__}: {msg!r}"
+        raise TypeError(m)
     return msg
 
 
@@ -182,14 +182,14 @@ class future_abstractmethod:
         def __init_subclass__(cls: type, /, **kwargs: object) -> None:
             __tracebackhide__ = True
             if orig is None:
-                super(owner, cls).__init_subclass__(**kwargs)  # type: ignore[arg-type]
+                super(owner, cls).__init_subclass__(**kwargs)  # ty: ignore[invalid-super-argument]  # https://github.com/astral-sh/ty/issues/5287
             else:
                 orig.__get__(None, cls)(**kwargs)
             impl_cls = next(c for c in cls.__mro__ if name in c.__dict__)
             if impl_cls is owner and not _is_abstract(cls):
                 warn_outside(warnmsg.format(cls=cls.__qualname__, owner=owner.__qualname__, name=name), self.category)
 
-        owner.__init_subclass__ = classmethod(__init_subclass__)  # type: ignore[method-assign,assignment]
+        owner.__init_subclass__ = classmethod(__init_subclass__)  # ty: ignore[invalid-assignment]  # https://github.com/astral-sh/ty/issues/5288
 
 
 def _is_abstract(cls: type) -> bool:

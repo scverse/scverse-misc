@@ -21,7 +21,7 @@ class _BaseOverrides(TypedDict, total=False):
     __qualname__: str
     __doc__: str | None
     __signature__: inspect.Signature
-    __annotations__: Mapping[str, object]
+    __annotations__: dict[str, object]
     __type_params__: tuple[TypeVar | TypeVarTuple | ParamSpec, ...]
 
 

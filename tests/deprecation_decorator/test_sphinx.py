@@ -3,13 +3,14 @@ from __future__ import annotations
 import inspect
 import textwrap
 import warnings
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, LiteralString
 
 import pytest
 
 pytest.importorskip("scverse_misc.sphinx_ext")
 from docutils import nodes
 from sphinx import addnodes
+from sphinx.ext.autodoc import Options as AutodocOptions
 
 from scverse_misc import Deprecation, deprecated_arg, sphinx_ext
 from scverse_misc.constants import ATTR_DEPRECATED, ATTR_DEPRECATED_ARG
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from sphinx.application import Sphinx
-    from sphinx.ext.napoleon import GoogleDocstring, NumpyDocstring  # type: ignore[attr-defined]
+    from sphinx.ext.napoleon import GoogleDocstring, NumpyDocstring
     from sphinx.testing.util import SphinxTestApp
 
 
@@ -117,14 +118,14 @@ def test_keep_future_abstract(app: Sphinx) -> None:
 
         def _private(self) -> None: ...
 
-    assert sphinx_ext._keep_future_abstract(app, "method", "_hook", Base._hook, True, {}) is False  # type: ignore[arg-type]
-    assert sphinx_ext._keep_future_abstract(app, "method", "_private", Base._private, True, {}) is None  # type: ignore[arg-type]
+    assert sphinx_ext._keep_future_abstract(app, "method", "_hook", Base._hook, True, AutodocOptions()) is False
+    assert sphinx_ext._keep_future_abstract(app, "method", "_private", Base._private, True, AutodocOptions()) is None
 
 
 def test_deprecation_decorator(
     app: Sphinx, deprecated_func: Callable[..., int], docstring: str | None, msg: str | None
 ) -> None:
-    lines = (inspect.getdoc(deprecated_func) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(deprecated_func) or "")
     sphinx_ext._process_deprecated_function(app, getattr(deprecated_func, ATTR_DEPRECATED), lines)
     offset = 0 if docstring is None else 2
 
@@ -185,8 +186,8 @@ def test_deprecated_arg_decorator(
     app: SphinxTestApp,
     parser: type[GoogleDocstring | NumpyDocstring],
     func: Callable[..., int],
-    msg: str | None,
-    arg: str,
+    msg: LiteralString | None,
+    arg: LiteralString,
 ) -> None:
     deprecated_func = deprecated_arg(arg, Deprecation("2.718", msg or ""))(func)
     with pytest.warns(FutureWarning, match=f"{arg} is deprecated"):
@@ -200,9 +201,9 @@ def test_deprecated_arg_decorator(
     if "\n" not in (func.__doc__ or ""):
         return
 
-    lines = (inspect.getdoc(deprecated_func) or "").splitlines()
+    lines = str.splitlines(inspect.getdoc(deprecated_func) or "")
     sphinx_ext._process_deprecated_args(app, getattr(deprecated_func, ATTR_DEPRECATED_ARG), lines)
-    rendered = _render_params(app, parser, before=(inspect.getdoc(func) or "").splitlines(), after=lines)
+    rendered = _render_params(app, parser, before=str.splitlines(inspect.getdoc(func) or ""), after=lines)
 
     # an insufficiently indented directive would show up as an extra parameter
     assert rendered["after"].keys() == rendered["before"].keys()

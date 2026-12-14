@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+### Added
+
+- `scverse_misc.logging.HasTimePassed` and `HasDeep` protocols to narrow log records from a `TimedLogger` in custom handlers.
+
 ## [0.1.10]
 
 ### Fixed

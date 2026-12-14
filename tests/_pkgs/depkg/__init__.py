@@ -20,7 +20,7 @@ def hidden_decorator[F: Callable[..., object]](func: F) -> F:
         __tracebackhide__ = True
         return func(*args, **kwargs)
 
-    return wrapper  # type: ignore[return-value]
+    return wrapper  # ty: ignore[invalid-explicit-return]  # wraps() can’t express preserving `F`
 
 
 def plain_decorator[F: Callable[..., object]](func: F) -> F:
@@ -30,7 +30,7 @@ def plain_decorator[F: Callable[..., object]](func: F) -> F:
     def wrapper(*args: object, **kwargs: object) -> object:
         return func(*args, **kwargs)
 
-    return wrapper  # type: ignore[return-value]
+    return wrapper  # ty: ignore[invalid-explicit-return]  # wraps() can’t express preserving `F`
 
 
 @hidden_decorator

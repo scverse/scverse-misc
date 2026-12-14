@@ -197,7 +197,7 @@ def test_load_anndata_reads_h5ad(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 
 def test_load_spatialdata_reads_zarr(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     fake_sd = types.ModuleType("spatialdata")
-    fake_sd.read_zarr = lambda path, **kw: ("sdata", path)  # type: ignore[attr-defined]
+    fake_sd.read_zarr = lambda path, **kw: ("sdata", path)  # ty: ignore[missing-attribute]
     monkeypatch.setitem(sys.modules, "spatialdata", fake_sd)
     entry = DatasetEntry(
         name="cells", type="spatialdata", files=(FileEntry(name="cells.zip", url="https://z/cells.zip"),)

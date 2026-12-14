@@ -83,6 +83,8 @@ Types used by the former:
 
    get_logger
    TimedLogger
+   HasTimePassed
+   HasDeep
 ```
 
 Configuration:
