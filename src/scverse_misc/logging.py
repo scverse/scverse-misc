@@ -14,7 +14,7 @@ which supports scanpy-style ``time=`` and ``deep=`` arguments
     log.info("done", deep="42 cells dropped")  # -> "done: 42 cells dropped"
 
 The elapsed time and details are stored as ``time_passed`` and ``deep`` attributes on the log record
-(see :class:`TimedLogRecord`), so custom handlers (e.g. for structured logging) receive them unformatted.
+(see :class:`HasTimePassed` and :class:`HasDeep`), so custom handlers (e.g. for structured logging) receive them unformatted.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from logging import _ExcInfoType
 
-__all__ = ["LogConfig", "TimedLogRecord", "TimedLogger", "config", "get_logger"]
+__all__ = ["HasDeep", "HasTimePassed", "LogConfig", "TimedLogger", "config", "get_logger"]
 
 _ROOT = "scverse"
 HINT = (logging.INFO + logging.DEBUG) // 2  # 15; used by the timed logger
@@ -240,22 +240,32 @@ class _LogKwargs(TypedDict, total=False):
 
 
 @runtime_checkable
-class TimedLogRecord(Protocol):
-    """Attributes a :class:`TimedLogger` sets on each :class:`~logging.LogRecord` it emits.
+class HasTimePassed(Protocol):
+    """A :class:`~logging.LogRecord` emitted by a :class:`TimedLogger` with a ``time=`` argument.
 
-    Narrow a record in a custom handler or filter with ``isinstance(record, TimedLogRecord)``.
+    Narrow a record in a custom handler or filter with ``isinstance(record, HasTimePassed)``.
     """
 
-    time_passed: timedelta | None
-    """Time since the ``time=`` argument, or ``None`` if none was given."""
-    deep: object | None
-    """The ``deep=`` argument if verbosity was high enough to show it, otherwise ``None``."""
+    time_passed: timedelta
+    """Time since the ``time=`` argument."""
+
+
+@runtime_checkable
+class HasDeep(Protocol):
+    """A :class:`~logging.LogRecord` emitted by a :class:`TimedLogger` with a shown ``deep=`` argument.
+
+    Narrow a record in a custom handler or filter with ``isinstance(record, HasDeep)``.
+    """
+
+    deep: object
+    """The ``deep=`` argument (only set if verbosity was high enough to show it)."""
 
 
 class TimedLogger(logging.LoggerAdapter[logging.Logger]):
     """Opt-in scanpy-style adapter: ``time=``/``deep=`` keywords + a ``datetime`` return.
 
-    Sets ``time_passed``/``deep`` on the record (see :class:`TimedLogRecord`) (rendered by the shared formatter)
+    Sets ``time_passed``/``deep`` on the record (see :class:`HasTimePassed`/:class:`HasDeep`),
+    rendered by the shared formatter,
     and returns the current time so callers can thread it.
     """
 
@@ -271,10 +281,11 @@ class TimedLogger(logging.LoggerAdapter[logging.Logger]):
         now = datetime.now()
         if self.logger.isEnabledFor(level):
             extra = dict(kwargs.get("extra") or {})
-            # always set both, so records match `TimedLogRecord`
-            # thread the returned value (both naive); strip sub-second noise
-            extra["time_passed"] = None if time is None else timedelta(seconds=int((now - time).total_seconds()))
-            extra["deep"] = deep if self.logger.getEffectiveLevel() < level else None
+            if time is not None:
+                # thread the returned value (both naive); strip sub-second noise
+                extra["time_passed"] = timedelta(seconds=int((now - time).total_seconds()))
+            if deep is not None and self.logger.getEffectiveLevel() < level:
+                extra["deep"] = deep
             kwargs["extra"] = extra
             # +2: skip _emit + the level method so the call-site is the caller
             kwargs["stacklevel"] = kwargs.get("stacklevel", 1) + 2

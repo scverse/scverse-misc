@@ -14,7 +14,7 @@ except ImportError:
     pytest.skip("logging config's pydantic tier needs pydantic", allow_module_level=True)
 
 from scverse_misc import logging as mod
-from scverse_misc.logging import TimedLogger, TimedLogRecord, config, get_logger
+from scverse_misc.logging import HasDeep, HasTimePassed, TimedLogger, config, get_logger
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -123,14 +123,17 @@ def test_record_message_is_not_rewritten(sink: io.StringIO) -> None:
     try:
         log = get_logger("selftest", timed=True)
         log.info("finished %s", "step", time=datetime.now() - timedelta(seconds=3), deep="x")
+        log.info("plain")
     finally:
         config._root.removeHandler(cap)
-    (rec,) = seen
+    rec, plain = seen
     assert rec.getMessage() == "finished step"
     assert rec.args == ("step",)
-    assert isinstance(rec, TimedLogRecord)
+    assert isinstance(rec, HasTimePassed)
     assert isinstance(rec.time_passed, timedelta)
+    assert isinstance(rec, HasDeep)
     assert rec.deep == "x"
+    assert not isinstance(plain, HasTimePassed | HasDeep)
     assert "finished step (0:00:03): x" in sink.getvalue()
 
 

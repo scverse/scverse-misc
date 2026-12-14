@@ -74,7 +74,10 @@ envs.docs.scripts.build = "sphinx-build -M html docs docs/_build {args}"
 envs.docs.scripts.clean = "git clean -fdX -- {args:docs}"
 envs.docs.scripts.open = "python -m webbrowser -t docs/_build/html/index.html"
 envs.docs.dependency-groups = [ "doc" ]
-envs.hatch-check-types.python = "3.14"
+# TODO: remove this once h5py has cp315 wheels on PyPI
+# h5py 3.16.0 abi3 wheels (only linux x86_64), PyPI for everything else
+envs.hatch-check-types.env-vars.UV_INDEX = "https://scverse.org/h5py-abi3-index/simple/"
+envs.hatch-check-types.env-vars.UV_INDEX_STRATEGY = "unsafe-best-match"
 envs.hatch-check-types.scripts.check = "ty check {args}"
 envs.hatch-check-types.dependency-groups = [ "typing" ]
 envs.hatch-test.matrix = [
